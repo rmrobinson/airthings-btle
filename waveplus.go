@@ -94,7 +94,7 @@ func (s *WavePlusSensor) HistoricalMeasurements() []HistoryMeasurement {
 
 // Disconnect disconnects from the sensor.
 func (s *WavePlusSensor) Disconnect() {
-	s.device.Disconnect()
+	_ = s.device.Disconnect()
 }
 
 // Refresh accesses the Bluetooth device to get the most recent readings for this device.
@@ -193,7 +193,7 @@ func (s *WavePlusSensor) query2(ctx context.Context, svc *bluetooth.DeviceServic
 		return err
 	}
 	// ensure notifications disabled when we leave or if context ends
-	defer char.EnableNotifications(nil)
+	defer func() { _ = char.EnableNotifications(nil) }()
 
 	cmdData := []byte{0x6d}
 	if _, err := char.WriteWithoutResponse(cmdData); err != nil {
@@ -269,7 +269,7 @@ func (s *WavePlusSensor) getHistory(ctx context.Context, svc *bluetooth.DeviceSe
 		return err
 	}
 	// ensure notifications disabled when we leave or if context ends
-	defer cmdChar.EnableNotifications(nil)
+	defer func() { _ = cmdChar.EnableNotifications(nil) }()
 
 	sensorChar := sensorChars[0]
 	sensorRespChan := make(chan []byte, hours)
@@ -285,7 +285,7 @@ func (s *WavePlusSensor) getHistory(ctx context.Context, svc *bluetooth.DeviceSe
 		return err
 	}
 	// ensure notifications disabled when we leave or if context ends
-	defer sensorChar.EnableNotifications(nil)
+	defer func() { _ = sensorChar.EnableNotifications(nil) }()
 
 	getHistoryCmd := &getHistoryCommand{
 		CommandID:      0x01,
@@ -418,13 +418,13 @@ type query1Payload struct {
 }
 
 // query2Payload holds decoded fields from a query2 response. The raw response
-// is 28 bytes: a 4-byte little-endian elapsed time, 24 bytes of data including
-// ambient light at offset 6 and a battery millivolt reading at offset 21.
+// is 28 bytes: a 4-byte little-endian elapsed time, then 24 bytes of data
+// including ambient light at offset 5 and a little-endian uint16 battery
+// millivolt reading at offset 24, both counted from the start of the response.
+// parseQuery2Payload reads these by offset, so this struct does not mirror the
+// wire layout.
 type query2Payload struct {
 	Raw          []byte
-	a            uint32
-	b            [12]uint8
-	c            [6]uint16
 	TimeElapsed  uint32
 	AmbientLight uint8
 	Voltage      float32

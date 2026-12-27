@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/rmrobinson/airthings-btle"
-	"tinygo.org/x/bluetooth"
+	"github.com/rmrobinson/airthings-btle/internal/adapter"
 )
 
 var (
@@ -23,13 +23,12 @@ func main() {
 		os.Exit(1)
 	}
 
-	btAdapter := bluetooth.DefaultAdapter
-
-	if adapterAddr != nil && len(*adapterAddr) > 0 {
-		btAdapter = bluetooth.NewAdapter(*adapterAddr)
+	btAdapter, err := adapter.Get(*adapterAddr)
+	if err != nil {
+		os.Exit(1)
 	}
 
-	err := btAdapter.Enable()
+	err = btAdapter.Enable()
 	if err != nil {
 		os.Exit(1)
 	}
