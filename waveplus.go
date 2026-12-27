@@ -94,7 +94,7 @@ func (s *WavePlusSensor) HistoricalMeasurements() []HistoryMeasurement {
 
 // Disconnect disconnects from the sensor.
 func (s *WavePlusSensor) Disconnect() {
-	s.device.Disconnect()
+	_ = s.device.Disconnect()
 }
 
 // Refresh accesses the Bluetooth device to get the most recent readings for this device.
@@ -193,7 +193,7 @@ func (s *WavePlusSensor) query2(ctx context.Context, svc *bluetooth.DeviceServic
 		return err
 	}
 	// ensure notifications disabled when we leave or if context ends
-	defer char.EnableNotifications(nil)
+	defer func() { _ = char.EnableNotifications(nil) }()
 
 	cmdData := []byte{0x6d}
 	if _, err := char.WriteWithoutResponse(cmdData); err != nil {
@@ -269,7 +269,7 @@ func (s *WavePlusSensor) getHistory(ctx context.Context, svc *bluetooth.DeviceSe
 		return err
 	}
 	// ensure notifications disabled when we leave or if context ends
-	defer cmdChar.EnableNotifications(nil)
+	defer func() { _ = cmdChar.EnableNotifications(nil) }()
 
 	sensorChar := sensorChars[0]
 	sensorRespChan := make(chan []byte, hours)
@@ -285,7 +285,7 @@ func (s *WavePlusSensor) getHistory(ctx context.Context, svc *bluetooth.DeviceSe
 		return err
 	}
 	// ensure notifications disabled when we leave or if context ends
-	defer sensorChar.EnableNotifications(nil)
+	defer func() { _ = sensorChar.EnableNotifications(nil) }()
 
 	getHistoryCmd := &getHistoryCommand{
 		CommandID:      0x01,
@@ -422,9 +422,6 @@ type query1Payload struct {
 // ambient light at offset 6 and a battery millivolt reading at offset 21.
 type query2Payload struct {
 	Raw          []byte
-	a            uint32
-	b            [12]uint8
-	c            [6]uint16
 	TimeElapsed  uint32
 	AmbientLight uint8
 	Voltage      float32

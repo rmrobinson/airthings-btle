@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/rmrobinson/airthings-btle"
-	"tinygo.org/x/bluetooth"
+	"github.com/rmrobinson/airthings-btle/internal/adapter"
 )
 
 var (
@@ -24,13 +24,12 @@ func main() {
 		log.Fatal("must supply a serial number to scan for")
 	}
 
-	btAdapter := bluetooth.DefaultAdapter
-
-	if adapterAddr != nil && len(*adapterAddr) > 0 {
-		btAdapter = bluetooth.NewAdapter(*adapterAddr)
+	btAdapter, err := adapter.Get(*adapterAddr)
+	if err != nil {
+		log.Fatal("unable to select bt adapter: ", err)
 	}
 
-	err := btAdapter.Enable()
+	err = btAdapter.Enable()
 	if err != nil {
 		log.Fatal("unable to enable bt adapter", err)
 	}
@@ -48,7 +47,8 @@ func main() {
 		return
 	}
 
-	if *action == "get" {
+	switch *action {
+	case "get":
 		log.Printf("getting updated values for %d\n", *serialNumber)
 		err = s.Refresh(context.Background())
 		if err != nil {
@@ -85,7 +85,7 @@ func main() {
 				}
 			}
 		}
-	} else if *action == "discover" {
+	case "discover":
 		log.Printf("discovering UUIDs for %d\n", *serialNumber)
 		svcList, err := s.GetDeviceProfile()
 		if err != nil {

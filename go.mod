@@ -1,6 +1,6 @@
 module github.com/rmrobinson/airthings-btle
 
-go 1.23.0
+go 1.24.0
 
 require tinygo.org/x/bluetooth v0.14.0
 

@@ -23,14 +23,14 @@ Build / test / run
 - Tests: run `go test ./...`. See `sensor_test.go` and `utils_test.go` for examples of expected behavior.
 
 Project conventions and patterns
-- Use tinygo Bluetooth APIs: the project imports `tinygo.org/x/bluetooth`; code uses `bluetooth.DefaultAdapter` and `bluetooth.NewAdapter(adapterName)`. Keep adapter enablement checks and error handling consistent with `cmd/main.go`.
+- Use tinygo Bluetooth APIs: the project imports `tinygo.org/x/bluetooth`; code uses `bluetooth.DefaultAdapter` and `internal/adapter`, since `bluetooth.NewAdapter` only exists on Linux. Keep adapter enablement checks and error handling consistent with `cmd/main.go`.
 - Sentinel values: sensor numeric fields are initialized to `-1` to indicate unavailable values — preserve this convention when adding new fields or returning errors.
 - Discovery vs read modes: `cmd/main.go` supports `-action get` and `-action discover`. New CLI flags should follow this simple flag-based approach.
 - Avoid changing binary layout: the `currentValuesPayload` struct maps directly to the BLE payload order. If you need to extend parsing, add separate helper functions and unit tests rather than changing the struct order.
 
 Integration and external deps
 - Bluetooth stack: behavior depends on platform adapter support in `tinygo.org/x/bluetooth`. Tests run locally but real device integration requires a working Bluetooth adapter and appropriate OS permissions.
-- go.mod uses `go 1.23.0` and `tinygo.org/x/bluetooth v0.14.0`. When updating dependencies, run `go mod tidy` and re-run tests.
+- go.mod uses `go 1.24.0` and `tinygo.org/x/bluetooth v0.14.0`. When updating dependencies, run `go mod tidy` and re-run tests.
 
 Editing guidance and examples
 - To add a new metric: add fields to `currentValuesPayload` only if they are actually present in the characteristic (confirm with `GetDeviceProfile()` / `discover` action). Add scaling in `parseWavePlusPayload` and unit tests in `sensor_test.go`.
