@@ -418,8 +418,11 @@ type query1Payload struct {
 }
 
 // query2Payload holds decoded fields from a query2 response. The raw response
-// is 28 bytes: a 4-byte little-endian elapsed time, 24 bytes of data including
-// ambient light at offset 6 and a battery millivolt reading at offset 21.
+// is 28 bytes: a 4-byte little-endian elapsed time, then 24 bytes of data
+// including ambient light at offset 5 and a little-endian uint16 battery
+// millivolt reading at offset 24, both counted from the start of the response.
+// parseQuery2Payload reads these by offset, so this struct does not mirror the
+// wire layout.
 type query2Payload struct {
 	Raw          []byte
 	TimeElapsed  uint32
